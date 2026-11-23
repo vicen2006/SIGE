@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.Instant;
 import java.util.Map;
@@ -26,6 +27,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RecursoInvalidoException.class)
     public ResponseEntity<Map<String, Object>> handleInvalido(RecursoInvalidoException ex) {
         return construir(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> handleTipoInvalido(MethodArgumentTypeMismatchException ex) {
+        return construir(HttpStatus.BAD_REQUEST,
+                "Valor invalido para el parametro '" + ex.getName() + "': " + ex.getValue());
     }
 
     @ExceptionHandler(Exception.class)

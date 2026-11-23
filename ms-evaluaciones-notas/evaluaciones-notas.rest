@@ -1,0 +1,40 @@
+### Lote 1 - Tarea 3 (ms-evaluaciones-notas, puerto 8084)
+
+### 1. Evaluaciones sin filtros -> 422
+GET http://localhost:8084/evaluaciones
+
+### 2. Evaluaciones por asignacion y/o subperiodo -> 200 lista ([] si no hay)
+GET http://localhost:8084/evaluaciones?asignacionDocenteId=1&subperiodoAcademicoId=1
+
+### 3. Calificaciones de una evaluacion -> 200 lista
+GET http://localhost:8084/calificaciones?evaluacionId=1
+
+### 4. Calificacion inexistente -> 404
+GET http://localhost:8084/calificaciones/9999
+
+### 5. Nota fuera de rango al crear -> 422 "La nota debe estar entre 1.0 y 7.0"
+POST http://localhost:8084/calificaciones
+Content-Type: application/json
+
+{ "evaluacionId": 1, "estudianteId": 1, "resultado": 7.5 }
+
+### 6. Ponderacion invalida al crear evaluacion -> 422
+POST http://localhost:8084/evaluaciones
+Content-Type: application/json
+
+{ "asignacionDocenteId": 1, "subperiodoAcademicoId": 1, "nombre": "Prueba 1", "fecha": "2026-04-10", "ponderacion": 0 }
+
+### 7. Fecha fuera del subperiodo -> 422
+POST http://localhost:8084/evaluaciones
+Content-Type: application/json
+
+{ "asignacionDocenteId": 1, "subperiodoAcademicoId": 1, "nombre": "Prueba 1", "fecha": "1999-01-01", "ponderacion": 30 }
+
+### 8. Solicitudes pendientes, mas recientes primero -> 200
+GET http://localhost:8084/solicitudes-exception-calificacion?estado=PENDIENTE
+
+### 9. Estado invalido -> 400
+GET http://localhost:8084/solicitudes-exception-calificacion?estado=FOO
+
+### 10. Solicitud por id -> 200 / 404
+GET http://localhost:8084/solicitudes-exception-calificacion/1

@@ -10,4 +10,9 @@ public interface EvaluacionRepository extends JpaRepository<Evaluacion, Long> {
     
     List<Evaluacion> findByAsignacionDocenteId(Long asignacionDocenteId);
     List<Evaluacion> findBySubperiodoAcademicoId(Long subperiodoAcademicoId);
+
+    List<Evaluacion> findByAsignacionDocenteIdOrderByFechaAsc(Long asignacionDocenteId);
+    List<Evaluacion> findBySubperiodoAcademicoIdOrderByFechaAsc(Long subperiodoAcademicoId);
+    List<Evaluacion> findByAsignacionDocenteIdAndSubperiodoAcademicoIdOrderByFechaAsc(
+            Long asignacionDocenteId, Long subperiodoAcademicoId);
 }

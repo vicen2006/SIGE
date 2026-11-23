@@ -2,8 +2,10 @@ package cl.sige.plataforma.ms_evaluaciones_notas.service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import cl.sige.plataforma.ms_evaluaciones_notas.client.IdentidadAccesoClient;
 import cl.sige.plataforma.ms_evaluaciones_notas.client.dto.PersonaRolClientResponse;
@@ -18,7 +20,6 @@ import cl.sige.plataforma.ms_evaluaciones_notas.exception.RecursoNoEncontradoExc
 import cl.sige.plataforma.ms_evaluaciones_notas.repository.CalificacionRepository;
 import cl.sige.plataforma.ms_evaluaciones_notas.repository.SolicitudExcepcionCalificacionRepository;
 import feign.FeignException;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -122,6 +123,17 @@ public class SolicitudExcepcionCalificacionService {
 
     }
 
+
+    @Transactional(readOnly = true)
+    public List<SolicitudExcepcionCalificacion> listar(EstadoSolicitud estado, Long calificacionId) {
+        return solicitudRepository.buscar(estado, calificacionId);
+    }
+
+    @Transactional(readOnly = true)
+    public SolicitudExcepcionCalificacion obtenerPorId(Long id) {
+        return solicitudRepository.findById(id)
+            .orElseThrow(() -> new RecursoNoEncontradoException(ENTIDAD_TIPO, id));
+    }
 
     private void validarRol(Long personaRolId, String rolEsperado) {
         PersonaRolClientResponse personaRol;

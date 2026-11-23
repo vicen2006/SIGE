@@ -35,6 +35,7 @@ public class CalificacionService {
 
     @Transactional
     public Calificacion crear(Long evaluacionId, Long estudianteId, BigDecimal resultado) {
+        validarRango(resultado);
         Evaluacion evaluacion = evaluacionService.obtenerPorId(evaluacionId);
 
         validarSubperiodoAbierto(evaluacion.getSubperiodoAcademicoId());
@@ -62,6 +63,7 @@ public class CalificacionService {
 
     @Transactional
     public void modificar(Long calificacionId, BigDecimal nuevoResultado) {
+        validarRango(nuevoResultado);
         Calificacion calificacion = calificacionRepository.findByIdConEvaluacion(calificacionId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Calificacion", calificacionId));
 
@@ -84,6 +86,28 @@ public class CalificacionService {
     @Transactional(readOnly = true)
     public List<Calificacion> obtenerPorEstudiante(Long estudianteId) {
         return calificacionRepository.findByEstudianteIdConEvaluacion(estudianteId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Calificacion> listarPorEvaluacion(Long evaluacionId) {
+        if (evaluacionId == null) {
+            throw new RecursoInvalidoException("Debe indicar evaluacionId");
+        }
+        return calificacionRepository.findByEvaluacionIdConEvaluacion(evaluacionId);
+    }
+
+    @Transactional(readOnly = true)
+    public Calificacion obtenerPorId(Long id) {
+        return calificacionRepository.findByIdConEvaluacion(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Calificacion", id));
+    }
+
+    private void validarRango(BigDecimal resultado) {
+        if (resultado == null
+                || resultado.compareTo(new BigDecimal("1.0")) < 0
+                || resultado.compareTo(new BigDecimal("7.0")) > 0) {
+            throw new RecursoInvalidoException("La nota debe estar entre 1.0 y 7.0");
+        }
     }
 
     private void validarSubperiodoAbierto(Long subperiodoAcademicoId) {

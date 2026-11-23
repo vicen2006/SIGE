@@ -92,6 +92,13 @@ public class SecurityConfig {
                             .hasRole(DOCENTE)
                         .pathMatchers(HttpMethod.PATCH, "/api/notas/calificaciones/*")
                             .hasRole(DOCENTE)
+                        .pathMatchers(HttpMethod.GET,
+                                "/api/notas/evaluaciones",
+                                "/api/notas/calificaciones",
+                                "/api/notas/calificaciones/*",
+                                "/api/notas/solicitudes-exception-calificacion",
+                                "/api/notas/solicitudes-exception-calificacion/*")
+                            .hasAnyRole(DOCENTE, DIRECTIVO)
                         .pathMatchers(HttpMethod.GET, "/api/notas/**")
                             .hasAnyRole(DOCENTE, DIRECTIVO, APODERADO, ESTUDIANTE)
 

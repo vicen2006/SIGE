@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import cl.sige.plataforma.ms_evaluaciones_notas.domain.Calificacion;
@@ -31,6 +32,19 @@ public class CalificacionController {
         Calificacion calificacion = calificacionService.crear(
             request.evaluacionId(), request.estudianteId(), request.resultado());
         return ResponseEntity.status(HttpStatus.CREATED).body(aResponse(calificacion));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<CalificacionResponse>> listar(
+            @RequestParam(required = false) Long evaluacionId) {
+        return ResponseEntity.ok(calificacionService.listarPorEvaluacion(evaluacionId).stream()
+                .map(this::aResponse)
+                .toList());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<CalificacionResponse> obtener(@PathVariable Long id) {
+        return ResponseEntity.ok(aResponse(calificacionService.obtenerPorId(id)));
     }
 
     @PatchMapping("/{id}")
