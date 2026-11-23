@@ -1,5 +1,7 @@
 package cl.sige.plataforma.ms_academico.web.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,6 +30,13 @@ public class AsignaturaController {
         
         Asignatura asignatura = asignaturaService.crear(request.nombre());
         return ResponseEntity.status(HttpStatus.CREATED).body(aResponse(asignatura));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<AsignaturaResponse>> listar() {
+        return ResponseEntity.ok(asignaturaService.listar().stream()
+                .map(this::aResponse)
+                .toList());
     }
 
     @GetMapping("/{id}")

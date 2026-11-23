@@ -8,6 +8,6 @@ public record SubperiodoAcademicoResponse(
     Long periodoAcademicoId,
     String nombre,
     LocalDate fechaInicio,
-    LocalDate fechatermino,
+    LocalDate fechaTermino,
     EstadoPeriodo estado
 ) {}

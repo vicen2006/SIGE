@@ -1,5 +1,7 @@
 package cl.sige.plataforma.ms_academico.web.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,6 +29,13 @@ public class NivelEducativoController {
         
         NivelEducativo nivel = nivelEducativoService.crear(request.nombre());
         return ResponseEntity.status(HttpStatus.CREATED).body(aResponse(nivel)); 
+    }
+
+    @GetMapping
+    public ResponseEntity<List<NivelEducativoResponse>> listar() {
+        return ResponseEntity.ok(nivelEducativoService.listar().stream()
+                .map(this::aResponse)
+                .toList());
     }
 
     @GetMapping("/{id}")

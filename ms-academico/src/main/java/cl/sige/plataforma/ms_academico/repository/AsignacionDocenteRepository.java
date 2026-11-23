@@ -12,4 +12,6 @@ public interface AsignacionDocenteRepository extends JpaRepository<AsignacionDoc
 
     List<AsignacionDocente> findByCursoId(Long cursoId);
 
+    List<AsignacionDocente> findByDocentePersonaRolIdAndCursoId(Long docentePersonaRolId, Long cursoId);
+
 }

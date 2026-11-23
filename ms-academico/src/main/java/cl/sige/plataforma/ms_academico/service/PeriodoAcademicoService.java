@@ -1,6 +1,7 @@
 package cl.sige.plataforma.ms_academico.service;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +42,14 @@ public class PeriodoAcademicoService {
     public PeriodoAcademico obtenerPorId(Long id) {
         return periodoAcademicoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("PeriodoAcademico", id));   
+    }
+
+    @Transactional(readOnly = true)
+    public List<PeriodoAcademico> listar(EstadoPeriodo estado) {
+        if (estado == null) {
+            return periodoAcademicoRepository.findAllByOrderByFechaInicioDesc();
+        }
+        return periodoAcademicoRepository.findByEstadoOrderByFechaInicioDesc(estado);
     }
 
     @Transactional

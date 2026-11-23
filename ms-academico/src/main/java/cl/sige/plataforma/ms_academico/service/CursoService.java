@@ -1,6 +1,7 @@
 package cl.sige.plataforma.ms_academico.service;
 
 import java.time.Instant;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -72,6 +73,14 @@ public class CursoService {
     public Curso obtenerPorId(Long id) {
         return cursoRepository.findById(id)
             .orElseThrow(() -> new RecursoNoEncontradoException("Curso", id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Curso> listar(Long periodoAcademicoId) {
+        if (periodoAcademicoId == null) {
+            return cursoRepository.findAll();
+        }
+        return cursoRepository.findByPeriodoAcademicoId(periodoAcademicoId);
     }
 
     private void validarDocente(Long personaRolId) {

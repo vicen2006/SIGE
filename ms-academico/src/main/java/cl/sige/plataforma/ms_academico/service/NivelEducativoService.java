@@ -1,5 +1,8 @@
 package cl.sige.plataforma.ms_academico.service;
 
+import java.util.List;
+
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +36,11 @@ public class NivelEducativoService {
     public NivelEducativo obtenerPorId(Long id) {
         return nivelEducativoRepository.findById(id)
             .orElseThrow(() -> new RecursoNoEncontradoException("NivelEducativo", id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<NivelEducativo> listar() {
+        return nivelEducativoRepository.findAll(Sort.by("nombre"));
     }
 
 

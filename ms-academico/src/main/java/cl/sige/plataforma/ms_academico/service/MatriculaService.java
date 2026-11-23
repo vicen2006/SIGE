@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -114,6 +115,14 @@ public class MatriculaService {
         eventPublisher.publicarAuditoria(new AuditoriaEvent(
                 null, null, "RETIRAR", "Matricula", matriculaId,
                 "ACTIVA", "RETIRADA", motivo, Instant.now()));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Matricula> listar(Long cursoId, Long estudianteId, EstadoMatricula estado) {
+        if (cursoId == null && estudianteId == null) {
+            throw new RecursoInvalidoException("Debe indicar al menos cursoId o estudianteId");
+        }
+        return matriculaRepository.buscar(cursoId, estudianteId, estado);
     }
 
     private void validarEstudiante(Long estudianteId) {

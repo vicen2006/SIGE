@@ -256,3 +256,34 @@ Content-Type: application/json
 GET http://localhost:8083/actuator/health
 
 ### 28. Registrado en Eureka -> revisar manualmente http://localhost:8761
+
+### =========================================
+### Listados (Lote 1 - Tarea 2)
+### =========================================
+
+### 29. Periodos abiertos -> 200 lista
+GET http://localhost:8083/periodos-academicos?estado=ABIERTO
+
+### 30. Estado invalido -> 400
+GET http://localhost:8083/periodos-academicos?estado=FOO
+
+### 31. Cursos de un periodo -> 200 lista ([] si no hay)
+GET http://localhost:8083/cursos?periodoAcademicoId=1
+
+### 32. Niveles y asignaturas -> 200 listas completas
+GET http://localhost:8083/niveles-educativos
+
+###
+GET http://localhost:8083/asignaturas
+
+### 33. Matriculas sin cursoId ni estudianteId -> 422
+GET http://localhost:8083/matriculas
+
+### 34. Matriculas de un curso, solo activas -> 200
+GET http://localhost:8083/matriculas?cursoId=1&estado=ACTIVA
+
+### 35. Asignaciones por curso -> 200
+GET http://localhost:8083/asignaciones-docente?cursoId=1
+
+### 36. Asignaciones sin filtros -> 422
+GET http://localhost:8083/asignaciones-docente

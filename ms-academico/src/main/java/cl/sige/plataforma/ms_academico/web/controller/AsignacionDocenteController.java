@@ -54,8 +54,10 @@ public class AsignacionDocenteController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AsignacionDocenteResponse>> buscarPorDocente(@RequestParam Long docentePersonaRolId) {
-        List<AsignacionDocenteResponse> response = asignacionDocenteService.buscarPorDocente(docentePersonaRolId)
+    public ResponseEntity<List<AsignacionDocenteResponse>> buscar(
+            @RequestParam(required = false) Long docentePersonaRolId,
+            @RequestParam(required = false) Long cursoId) {
+        List<AsignacionDocenteResponse> response = asignacionDocenteService.buscar(docentePersonaRolId, cursoId)
                 .stream()
                 .map(this::aResponse)
                 .toList();

@@ -1,5 +1,7 @@
 package cl.sige.plataforma.ms_academico.web.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import cl.sige.plataforma.ms_academico.domain.Curso;
@@ -28,6 +31,14 @@ public class CursoController {
             request.nivelEducativoId(), request.periodoAcademicoId(), 
             request.paralelo(), request.profesorJefePersonaRolId());
         return ResponseEntity.status(HttpStatus.CREATED).body(aResponse(curso));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<CursoResponse>> listar(
+            @RequestParam(required = false) Long periodoAcademicoId) {
+        return ResponseEntity.ok(cursoService.listar(periodoAcademicoId).stream()
+                .map(this::aResponse)
+                .toList());
     }
 
     @GetMapping("/{id}")

@@ -1,9 +1,12 @@
 package cl.sige.plataforma.ms_academico.web.controller;
 
 import cl.sige.plataforma.ms_academico.domain.Matricula;
+import cl.sige.plataforma.ms_academico.domain.enums.EstadoMatricula;
 import cl.sige.plataforma.ms_academico.service.MatriculaService;
 import cl.sige.plataforma.ms_academico.web.dto.matricula.*;
 import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +23,16 @@ public class MatriculaController {
         Matricula matricula = matriculaService.crear(
                 request.estudianteId(), request.cursoId(), request.fechaInicioVigencia());
         return ResponseEntity.status(HttpStatus.CREATED).body(aResponse(matricula));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<MatriculaResponse>> listar(
+            @RequestParam(required = false) Long cursoId,
+            @RequestParam(required = false) Long estudianteId,
+            @RequestParam(required = false) EstadoMatricula estado) {
+        return ResponseEntity.ok(matriculaService.listar(cursoId, estudianteId, estado).stream()
+                .map(this::aResponse)
+                .toList());
     }
 
     @PatchMapping("/{id}/cambiar-curso")

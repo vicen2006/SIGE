@@ -59,6 +59,16 @@ public class SecurityConfig {
                             .authenticated()
 
                         // ---------- academico ----------
+                        .pathMatchers(HttpMethod.GET, "/api/academico/matriculas")
+                            .hasAnyRole(ADMINISTRATIVO, DIRECTIVO, DOCENTE, INSPECTOR)
+                        .pathMatchers(HttpMethod.GET, "/api/academico/asignaciones-docente")
+                            .hasAnyRole(ADMINISTRATIVO, DIRECTIVO, DOCENTE, INSPECTOR, APODERADO)
+                        .pathMatchers(HttpMethod.GET,
+                                "/api/academico/periodos-academicos",
+                                "/api/academico/cursos",
+                                "/api/academico/niveles-educativos",
+                                "/api/academico/asignaturas")
+                            .authenticated()
                         .pathMatchers(HttpMethod.PATCH,
                                 "/api/academico/periodos-academicos/*/subperiodos/*/cerrar")
                             .hasRole(DIRECTIVO)

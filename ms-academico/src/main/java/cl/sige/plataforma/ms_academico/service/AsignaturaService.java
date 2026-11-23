@@ -1,5 +1,8 @@
 package cl.sige.plataforma.ms_academico.service;
 
+import java.util.List;
+
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +37,11 @@ public class AsignaturaService {
     public Asignatura obtenerPorId(Long id) {
         return asignaturaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Asignatura", id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Asignatura> listar() {
+        return asignaturaRepository.findAll(Sort.by("nombre"));
     }
 
 }

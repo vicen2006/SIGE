@@ -93,8 +93,17 @@ public class AsignacionDocenteService {
     }
 
     @Transactional(readOnly = true)
-    public List<AsignacionDocente> buscarPorDocente(Long docentePersonaRolId) {
-        return asignacionDocenteRepository.findByDocentePersonaRolId(docentePersonaRolId);
+    public List<AsignacionDocente> buscar(Long docentePersonaRolId, Long cursoId) {
+        if (docentePersonaRolId == null && cursoId == null) {
+            throw new RecursoInvalidoException("Debe indicar al menos docentePersonaRolId o cursoId");
+        }
+        if (docentePersonaRolId == null) {
+            return asignacionDocenteRepository.findByCursoId(cursoId);
+        }
+        if (cursoId == null) {
+            return asignacionDocenteRepository.findByDocentePersonaRolId(docentePersonaRolId);
+        }
+        return asignacionDocenteRepository.findByDocentePersonaRolIdAndCursoId(docentePersonaRolId, cursoId);
     }
 
 }
