@@ -40,6 +40,12 @@ public class EstudianteController {
         return ResponseEntity.ok(new EstudianteResponse(estudiante.getId(), estudiante.getPersonaRolId()));
     }
 
+    @GetMapping("/por-persona-rol/{personaRolId}")
+    public ResponseEntity<EstudianteResponse> obtenerPorPersonaRol(@PathVariable Long personaRolId) {
+        Estudiante estudiante = estudianteService.obtenerPorPersonaRolId(personaRolId);
+        return ResponseEntity.ok(new EstudianteResponse(estudiante.getId(), estudiante.getPersonaRolId()));
+    }
+
     @GetMapping("/{estudianteId}/apoderados")
     public ResponseEntity<List<ApoderadoRelacionResponse>> obtenerApoderados(@PathVariable Long estudianteId) {
         List<ApoderadoRelacionResponse> response = apoderadoEstudianteService

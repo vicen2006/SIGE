@@ -11,6 +11,7 @@ import cl.sige.plataforma.ms_estudiantes.client.dto.PersonaRolClientResponse;
 import cl.sige.plataforma.ms_estudiantes.domain.Apoderado;
 import cl.sige.plataforma.ms_estudiantes.exception.PersonaRolInvalidoException;
 import cl.sige.plataforma.ms_estudiantes.exception.RecursoDuplicadoException;
+import cl.sige.plataforma.ms_estudiantes.exception.RecursoNoEncontradoException;
 import cl.sige.plataforma.ms_estudiantes.repository.ApoderadoRepository;
 
 @Service
@@ -49,5 +50,12 @@ public class ApoderadoService {
         Apoderado apoderado = apoderadoRepository.save(new Apoderado(personaRolId));
         log.info("Apoderado creado: id={}, personaRolId={}", apoderado.getId(), personaRolId);
         return apoderado;
+    }
+
+    @Transactional(readOnly = true)
+    public Apoderado obtenerPorPersonaRolId(Long personaRolId) {
+        return apoderadoRepository.findByPersonaRolId(personaRolId)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "El personaRolId " + personaRolId + " no corresponde a un apoderado registrado"));
     }
 }

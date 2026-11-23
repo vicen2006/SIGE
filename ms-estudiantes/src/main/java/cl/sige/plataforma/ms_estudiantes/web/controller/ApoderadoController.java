@@ -38,6 +38,12 @@ public class ApoderadoController {
                 .body(new ApoderadoResponse(apoderado.getId(), apoderado.getPersonaRolId()));
     }
 
+    @GetMapping("/por-persona-rol/{personaRolId}")
+    public ResponseEntity<ApoderadoResponse> obtenerPorPersonaRol(@PathVariable Long personaRolId) {
+        Apoderado apoderado = apoderadoService.obtenerPorPersonaRolId(personaRolId);
+        return ResponseEntity.ok(new ApoderadoResponse(apoderado.getId(), apoderado.getPersonaRolId()));
+    }
+
     @PostMapping("/{apoderadoId}/estudiantes/{estudianteId}")
     public ResponseEntity<ApoderadoEstudianteResponse> asociarEstudiante(
             @PathVariable Long apoderadoId,

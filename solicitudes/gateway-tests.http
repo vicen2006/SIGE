@@ -1,18 +1,145 @@
-### 1. Health check del Gateway
-GET http://localhost:8080/actuator/health
+@academico = http://localhost:8083
+@notas = http://localhost:8084
+@cal = http://localhost:8088
 
-### 2. Rutas configuradas (debería mostrar ms-identidad-acceso)
-GET http://localhost:8080/actuator/gateway/routes
+### 1. Periodo 2098 -> 201
+# @name p
+POST {{academico}}/periodos-academicos
+Content-Type: application/json
 
-### 3. Ruta protegida SIN token -> debe dar 401 Unauthorized
-GET http://localhost:8080/api/algo-inventado
+{ "nombreAnio": "2098", "fechaInicio": "2098-03-01", "fechaTermino": "2098-12-15" }
 
-### 4. Ruta pública de auth SIN token -> NO debe dar 401
-# Esperado: 503 Service Unavailable (el Gateway conoce la ruta,
-# pero ms-identidad-acceso todavía no existe)
-GET http://localhost:8080/api/identidad/auth/login
+###
+@pid = {{p.response.body.id}}
 
-### 5. (Referencia futura) Ruta protegida CON token,
-# para cuando exista ms-identidad-acceso y tengamos un JWT real
-//GET http://localhost:8080/api/identidad/personas/1
-//Authorization: Bearer {{jwtToken}}
+### 2. Subperiodo unico, termina 2098-07-15 -> 201
+# @name s
+POST {{academico}}/periodos-academicos/{{pid}}/subperiodos
+Content-Type: application/json
+
+{ "nombre": "Semestre unico", "fechaInicio": "2098-03-01", "fechaTermino": "2098-07-15" }
+
+###
+@sid = {{s.response.body.id}}
+
+### 3. Evaluacion (asignacion 1, docente 1) el 2098-05-10 -> 201
+POST {{notas}}/evaluaciones
+Content-Type: application/json
+
+{
+  "asignacionDocenteId": 1,
+  "subperiodoAcademicoId": {{sid}},
+  "nombre": "Prueba calendario",
+  "fecha": "2098-05-10",
+  "ponderacion": 20
+}
+
+### 4. Evento institucional el 2098-04-01 -> 201
+POST {{cal}}/eventos-institucionales
+Content-Type: application/json
+
+{ "tipo": "DIA_NO_LECTIVO", "fecha": "2098-04-01", "descripcion": "Feriado de prueba" }
+
+### 5. Reunion INSTITUCIONAL (Directivo 12) el 2098-05-12 -> 201
+POST {{cal}}/reuniones
+Content-Type: application/json
+
+{
+  "tipo": "INSTITUCIONAL",
+  "fecha": "2098-05-12",
+  "horaInicio": "10:00:00",
+  "horaTermino": "11:00:00",
+  "convocantePersonaRolId": 12,
+  "lugarModalidad": "Sala de reuniones",
+  "participantesPersonaIds": [1]
+}
+
+### 6. Calendario ANTES de cerrar: evento, evaluacion y reunion (3 items)
+GET {{cal}}/calendario?desde=2098-01-01&hasta=2098-12-31
+
+### 7. Cerrar el subperiodo (Directivo 12). Tambien cierra el periodo solo -> 204
+PATCH {{academico}}/periodos-academicos/{{pid}}/subperiodos/{{sid}}/cerrar
+Content-Type: application/json
+
+{ "cerradorPersonaRolId": 12 }
+
+### 8. Calendario DESPUES de cerrar: 5 items ordenados por fecha
+GET {{cal}}/calendario?desde=2098-01-01&hasta=2098-12-31
+
+### 9. Rango invertido -> 422
+GET {{cal}}/calendario?desde=2098-12-31&hasta=2098-01-01
+
+### 10. Rango con las evaluaciones y cierres viejos de 2026 (prueba el replay de Kafka)
+GET {{cal}}/calendario?desde=2026-01-01&hasta=2026-12-31@academico = http://localhost:8083
+@notas = http://localhost:8084
+@cal = http://localhost:8088
+
+### 1. Periodo 2098 -> 201
+# @name p
+POST {{academico}}/periodos-academicos
+Content-Type: application/json
+
+{ "nombreAnio": "2098", "fechaInicio": "2098-03-01", "fechaTermino": "2098-12-15" }
+
+###
+@pid = {{p.response.body.id}}
+
+### 2. Subperiodo unico, termina 2098-07-15 -> 201
+# @name s
+POST {{academico}}/periodos-academicos/{{pid}}/subperiodos
+Content-Type: application/json
+
+{ "nombre": "Semestre unico", "fechaInicio": "2098-03-01", "fechaTermino": "2098-07-15" }
+
+###
+@sid = {{s.response.body.id}}
+
+### 3. Evaluacion (asignacion 1, docente 1) el 2098-05-10 -> 201
+POST {{notas}}/evaluaciones
+Content-Type: application/json
+
+{
+  "asignacionDocenteId": 1,
+  "subperiodoAcademicoId": {{sid}},
+  "nombre": "Prueba calendario",
+  "fecha": "2098-05-10",
+  "ponderacion": 20
+}
+
+### 4. Evento institucional el 2098-04-01 -> 201
+POST {{cal}}/eventos-institucionales
+Content-Type: application/json
+
+{ "tipo": "DIA_NO_LECTIVO", "fecha": "2098-04-01", "descripcion": "Feriado de prueba" }
+
+### 5. Reunion INSTITUCIONAL (Directivo 12) el 2098-05-12 -> 201
+POST {{cal}}/reuniones
+Content-Type: application/json
+
+{
+  "tipo": "INSTITUCIONAL",
+  "fecha": "2098-05-12",
+  "horaInicio": "10:00:00",
+  "horaTermino": "11:00:00",
+  "convocantePersonaRolId": 12,
+  "lugarModalidad": "Sala de reuniones",
+  "participantesPersonaIds": [1]
+}
+
+### 6. Calendario ANTES de cerrar: evento, evaluacion y reunion (3 items)
+GET {{cal}}/calendario?desde=2098-01-01&hasta=2098-12-31
+
+### 7. Cerrar el subperiodo (Directivo 12). Tambien cierra el periodo solo -> 204
+PATCH {{academico}}/periodos-academicos/{{pid}}/subperiodos/{{sid}}/cerrar
+Content-Type: application/json
+
+{ "cerradorPersonaRolId": 12 }
+
+### 8. Calendario DESPUES de cerrar: 5 items ordenados por fecha
+GET {{cal}}/calendario?desde=2098-01-01&hasta=2098-12-31
+
+### 9. Rango invertido -> 422
+GET {{cal}}/calendario?desde=2098-12-31&hasta=2098-01-01
+
+### 10. Rango con las evaluaciones y cierres viejos de 2026 (prueba el replay de Kafka)
+GET {{cal}}/calendario?desde=2026-01-01&hasta=2026-12-31

@@ -86,3 +86,12 @@ GET http://localhost:8082/apoderados/1/estudiantes
 
 ### 6. Listar apoderados del estudiante (consulta inversa)
 GET http://localhost:8082/estudiantes/1/apoderados
+
+### Resolver por personaRolId (usa un personaRolId de ESTUDIANTE ya registrado) -> 200 { id, personaRolId }
+GET http://localhost:8082/estudiantes/por-persona-rol/24
+
+### Resolver apoderado por personaRolId -> 200 { id, personaRolId }
+GET http://localhost:8082/apoderados/por-persona-rol/25
+
+### personaRolId que no es apoderado (es de estudiante) -> 404 con mensaje claro
+GET http://localhost:8082/apoderados/por-persona-rol/24

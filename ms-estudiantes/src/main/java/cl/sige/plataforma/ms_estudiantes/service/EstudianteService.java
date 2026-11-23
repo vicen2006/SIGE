@@ -56,6 +56,13 @@ public class EstudianteService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Estudiante", id));
     }
 
+    @Transactional(readOnly = true)
+    public Estudiante obtenerPorPersonaRolId(Long personaRolId) {
+        return estudianteRepository.findByPersonaRolId(personaRolId)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "El personaRolId " + personaRolId + " no corresponde a un estudiante registrado"));
+    }
+
     private void validarPersonaRol(Long personaRolId, String rolEsperado) {
         PersonaRolClientResponse personaRol;
         try {

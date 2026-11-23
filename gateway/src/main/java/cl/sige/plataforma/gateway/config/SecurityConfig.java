@@ -53,6 +53,10 @@ public class SecurityConfig {
                         // ---------- estudiantes ----------
                         .pathMatchers(HttpMethod.POST, "/api/estudiantes/**")
                             .hasAnyRole(ADMINISTRATIVO, DIRECTIVO)
+                        .pathMatchers(HttpMethod.GET,
+                                "/api/estudiantes/estudiantes/por-persona-rol/*",
+                                "/api/estudiantes/apoderados/por-persona-rol/*")
+                            .authenticated()
 
                         // ---------- academico ----------
                         .pathMatchers(HttpMethod.PATCH,

@@ -77,3 +77,30 @@ PATCH http://localhost:8081/personas/roles/2/desactivar
 ### 6. Confirmar que ya no aparece como activo
 GET http://localhost:8081/personas/3/roles
 
+
+###
+### 1. Crear Persona con rol ESTUDIANTE (necesitas un personaRolId real de tipo ESTUDIANTE)
+POST http://localhost:8081/personas
+Content-Type: application/json
+
+{
+  "rutDocumentoIdentidad": "32333323-3", "nombres": "Martin", "apellidos": "Silva",
+  "fechaNacimiento": "2011-07-07", "email": "martin.silva3@sige.cl",
+  "telefono": "+56933333333", "usuario": "msilva3", "password": "clave123456"
+}
+
+### 2. Asignar rol ESTUDIANTE (usa el id de la request 1)
+POST http://localhost:8081/personas/19/roles
+Content-Type: application/json
+
+{ "nombreRol": "ESTUDIANTE" }
+
+### 3. Crear el Estudiante (usa el personaRolId devuelto en la request 2) — dispara Kafka
+POST http://localhost:8082/estudiantes
+Content-Type: application/json
+
+{ "personaRolId": 7 }
+
+### 4. Verificar que ms-auditoria capturo el evento automaticamente
+GET http://localhost:8089/auditoria?entidadTipo=Estudiante&entidadId=3
+
