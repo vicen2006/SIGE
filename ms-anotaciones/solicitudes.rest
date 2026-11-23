@@ -83,6 +83,7 @@ PATCH http://localhost:8085/anotaciones/1
 Content-Type: application/json
 
 {
+  "modificadorPersonaRolId": 1,
   "descripcion": "Destacada participacion en clase de Matematica - actualizado"
 }
 
@@ -103,3 +104,25 @@ GET http://localhost:8085/anotaciones/estudiante/1
 GET http://localhost:8085/actuator/health
 
 ### 13. Registrado en Eureka -> revisar manualmente http://localhost:8761
+
+### =========================================
+### Lote 1 - Tarea 4
+### =========================================
+
+### 14. Filtrar solo con desde -> 200 (antes 500)
+GET http://localhost:8085/anotaciones?desde=2026-01-01
+
+### 15. Filtrar solo con hasta -> 200 y respeta el filtro
+GET http://localhost:8085/anotaciones?hasta=2026-12-31
+
+### 16. Modificar una anotacion ANULADA (la 1 tras el caso 9) -> 422
+PATCH http://localhost:8085/anotaciones/1
+Content-Type: application/json
+
+{ "modificadorPersonaRolId": 1, "descripcion": "texto nuevo" }
+
+### 17. Modificar con un personaRol no autorizado (apoderado) -> 422
+PATCH http://localhost:8085/anotaciones/2
+Content-Type: application/json
+
+{ "modificadorPersonaRolId": 3, "descripcion": "texto nuevo" }

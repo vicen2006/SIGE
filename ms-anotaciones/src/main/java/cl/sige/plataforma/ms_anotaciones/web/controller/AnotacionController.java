@@ -50,7 +50,7 @@ public class AnotacionController {
 
     @PatchMapping("/{id}")
     public ResponseEntity<Void> modificar(@PathVariable Long id, @RequestBody ModificarAnotacionRequest request) {
-        anotacionService.modificar(id, request.descripcion());
+        anotacionService.modificar(id, request.modificadorPersonaRolId(), request.descripcion());
         return ResponseEntity.noContent().build();
     }
 

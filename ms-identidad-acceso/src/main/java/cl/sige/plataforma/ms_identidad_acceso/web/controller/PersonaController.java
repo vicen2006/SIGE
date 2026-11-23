@@ -2,10 +2,12 @@ package cl.sige.plataforma.ms_identidad_acceso.web.controller;
 
 import cl.sige.plataforma.ms_identidad_acceso.domain.Persona;
 import cl.sige.plataforma.ms_identidad_acceso.domain.PersonaRol;
+import cl.sige.plataforma.ms_identidad_acceso.security.ActorHeaders;
 import cl.sige.plataforma.ms_identidad_acceso.service.NuevaPersonaComando;
 import cl.sige.plataforma.ms_identidad_acceso.service.PersonaRolService;
 import cl.sige.plataforma.ms_identidad_acceso.service.PersonaService;
 import cl.sige.plataforma.ms_identidad_acceso.web.dto.persona.CrearPersonaRequest;
+import cl.sige.plataforma.ms_identidad_acceso.web.dto.persona.PersonaPublicaResponse;
 import cl.sige.plataforma.ms_identidad_acceso.web.dto.persona.PersonaResponse;
 import cl.sige.plataforma.ms_identidad_acceso.web.dto.rol.AsignarRolRequest;
 import cl.sige.plataforma.ms_identidad_acceso.web.dto.rol.RolActivoResponse;
@@ -36,8 +38,20 @@ public class PersonaController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PersonaResponse> obtener(@PathVariable Long id) {
-        return ResponseEntity.ok(aResponse(personaService.obtenerPorId(id)));
+    public ResponseEntity<Object> obtener(
+            @PathVariable Long id,
+            @RequestHeader(value = ActorHeaders.HEADER_PERSONA_ID, required = false) String personaIdHeader,
+            @RequestHeader(value = ActorHeaders.HEADER_PERSONA_ROLES, required = false) String rolesHeader) {
+        Persona persona = personaService.obtenerPorId(id);
+        ActorHeaders actor = ActorHeaders.desde(personaIdHeader, rolesHeader);
+
+        boolean puedeVerCompleto = actor.tieneAlgunRol("ADMINISTRATIVO", "DIRECTIVO")
+                || id.equals(actor.personaId());
+        if (puedeVerCompleto) {
+            return ResponseEntity.ok(aResponse(persona));
+        }
+        return ResponseEntity.ok(new PersonaPublicaResponse(
+                persona.getId(), persona.getNombres(), persona.getApellidos(), persona.getUsuario()));
     }
 
     @GetMapping("/{id}/roles")

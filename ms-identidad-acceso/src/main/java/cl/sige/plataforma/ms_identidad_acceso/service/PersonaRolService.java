@@ -7,6 +7,7 @@ import cl.sige.plataforma.ms_identidad_acceso.domain.Rol;
 import cl.sige.plataforma.ms_identidad_acceso.event.AuditoriaEvent;
 import cl.sige.plataforma.ms_identidad_acceso.event.EventPublisher;
 import cl.sige.plataforma.ms_identidad_acceso.event.RolAsignadoEvent;
+import cl.sige.plataforma.ms_identidad_acceso.exception.RecursoDuplicadoException;
 import cl.sige.plataforma.ms_identidad_acceso.exception.RecursoNoEncontradoException;
 import cl.sige.plataforma.ms_identidad_acceso.repository.PersonaRepository;
 import cl.sige.plataforma.ms_identidad_acceso.repository.PersonaRolRepository;
@@ -38,6 +39,11 @@ public class PersonaRolService {
 
         Rol rol = rolRepository.findByNombreRol(nombreRol)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Rol", nombreRol));
+
+        if (personaRolRepository.existsByPersonaIdAndRolNombreRolAndEstado(personaId, nombreRol, EstadoRol.ACTIVO)) {
+            throw new RecursoDuplicadoException(
+                    "La persona id=" + personaId + " ya tiene el rol " + nombreRol + " activo");
+        }
 
         PersonaRol personaRol = new PersonaRol(persona, rol, LocalDate.now());
         PersonaRol guardado = personaRolRepository.save(personaRol);

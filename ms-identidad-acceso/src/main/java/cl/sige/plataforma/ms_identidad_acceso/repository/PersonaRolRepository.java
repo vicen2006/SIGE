@@ -12,6 +12,7 @@ import java.util.Optional;
 
 public interface PersonaRolRepository extends JpaRepository<PersonaRol, Long> {
     List<PersonaRol> findByPersonaIdAndEstado(Long personaId, EstadoRol estado);
+    boolean existsByPersonaIdAndRolNombreRolAndEstado(Long personaId, String nombreRol, EstadoRol estado);
     @Query("SELECT pr FROM PersonaRol pr JOIN FETCH pr.persona JOIN FETCH pr.rol WHERE pr.id = :id")
     Optional<PersonaRol> findByIdConPersonaYRol(@Param("id") Long id);
 

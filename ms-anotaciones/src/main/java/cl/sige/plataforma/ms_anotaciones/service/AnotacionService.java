@@ -68,10 +68,25 @@ public class AnotacionService {
     }
 
     @Transactional
-    public void modificar(Long id, String nuevaDescripcion) {
+    public void modificar(Long id, Long modificadorPersonaRolId, String nuevaDescripcion) {
+        if (nuevaDescripcion == null || nuevaDescripcion.isBlank()) {
+            throw new RecursoInvalidoException("La descripcion es obligatoria");
+        }
+
         Anotacion anotacion = obtenerPorId(id);
+        if (anotacion.getEstado() == EstadoAnotacion.ANULADA) {
+            throw new RecursoInvalidoException("La Anotacion con id=" + id + " esta ANULADA y no se puede modificar");
+        }
+        validarActor(modificadorPersonaRolId, "modificar");
+
+        String descripcionAnterior = anotacion.getDescripcion();
         anotacion.modificar(nuevaDescripcion);
-        log.info("Anotacion modificada: id={}", id);
+
+        eventPublisher.publicarAuditoria(new AuditoriaEvent(
+            modificadorPersonaRolId, modificadorPersonaRolId, "MODIFICAR", "Anotacion", id,
+            descripcionAnterior, nuevaDescripcion, null, Instant.now()));
+
+        log.info("Anotacion modificada: id={}, por personaRolId={}", id, modificadorPersonaRolId);
     }
 
     @Transactional
@@ -144,7 +159,7 @@ public class AnotacionService {
             spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("fechaCreacion"), desde.atStartOfDay()));
         }
 
-        if (desde != null) {
+        if (hasta != null) {
             spec = spec.and((root, query, cb) -> cb.lessThan(root.get("fechaCreacion"), hasta.plusDays(1).atStartOfDay()));
         }
 

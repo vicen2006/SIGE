@@ -33,7 +33,8 @@ public class MatriculaService {
     private final EventPublisher eventPublisher;    
 
     @Transactional
-    public Matricula crear(Long estudianteId, Long cursoId, LocalDate fechaInicioVigencia) {
+    public Matricula crear(Long estudianteId, Long cursoId, LocalDate fechaInicioVigencia,
+                           Long actorPersonaId, Long actorPersonaRolId) {
         validarEstudiante(estudianteId);
         Curso curso = cursoService.obtenerPorId(cursoId);
 
@@ -53,7 +54,7 @@ public class MatriculaService {
                 matricula.getId(), estudianteId, cursoId, "ACTIVA", fechaInicioVigencia));
         
         eventPublisher.publicarAuditoria(new AuditoriaEvent(
-                null, null, "CREAR", "Matricula", matricula.getId(),
+                actorPersonaId, actorPersonaRolId, "CREAR", "Matricula", matricula.getId(),
                 null, "estudianteId=" + estudianteId + ",cursoId=" + cursoId, null, Instant.now()
         ));
 
@@ -61,7 +62,8 @@ public class MatriculaService {
     }
 
     @Transactional
-    public Matricula cambiarCurso(Long matriculaActivaId, Long nuevoCursoId, String motivo) {
+    public Matricula cambiarCurso(Long matriculaActivaId, Long nuevoCursoId, String motivo,
+                                  Long actorPersonaId, Long actorPersonaRolId) {
         Matricula matriculaActual = matriculaRepository.findById(matriculaActivaId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Matricula", matriculaActivaId));
 
@@ -85,14 +87,14 @@ public class MatriculaService {
                 nuevaMatricula.getId(), matriculaActual.getEstudianteId(), nuevoCursoId, "ACTIVA", LocalDate.now()));
         
         eventPublisher.publicarAuditoria(new AuditoriaEvent(
-                null, null, "CAMBIAR_CURSO", "Matricula", matriculaActivaId,
+                actorPersonaId, actorPersonaRolId, "CAMBIAR_CURSO", "Matricula", matriculaActivaId,
                 "ACTIVA", "FINALIZADA", motivo, Instant.now()));
 
         return nuevaMatricula;
     }
 
     @Transactional
-    public void retirar(Long matriculaId, String motivo) {
+    public void retirar(Long matriculaId, String motivo, Long actorPersonaId, Long actorPersonaRolId) {
         if (motivo == null || motivo.isBlank()) {
                 throw new RecursoInvalidoException("El motivo del retiro es obligatorio");
         }
@@ -113,7 +115,7 @@ public class MatriculaService {
                 matriculaId, matricula.getEstudianteId(), matricula.getCurso().getId(), "RETIRADA", LocalDate.now()));
 
         eventPublisher.publicarAuditoria(new AuditoriaEvent(
-                null, null, "RETIRAR", "Matricula", matriculaId,
+                actorPersonaId, actorPersonaRolId, "RETIRAR", "Matricula", matriculaId,
                 "ACTIVA", "RETIRADA", motivo, Instant.now()));
     }
 

@@ -1,0 +1,25 @@
+### Lote 1 - Tarea 4 (ms-identidad-acceso, puerto 8081)
+
+### 1. Asignar un rol que la persona ya tiene activo -> 409 (ejecutar dos veces)
+POST http://localhost:8081/personas/1/roles
+Content-Type: application/json
+
+{ "nombreRol": "DOCENTE" }
+
+### 2. Persona sin headers del gateway -> solo id, nombres, apellidos, usuario
+GET http://localhost:8081/personas/1
+
+### 3. Como DIRECTIVO (header que pone el gateway) -> respuesta completa
+GET http://localhost:8081/personas/1
+X-Persona-Id: 9
+X-Persona-Roles: DIRECTIVO=40
+
+### 4. La propia persona -> respuesta completa
+GET http://localhost:8081/personas/1
+X-Persona-Id: 1
+X-Persona-Roles: DOCENTE=1
+
+### 5. Otra persona con rol DOCENTE -> solo 4 campos
+GET http://localhost:8081/personas/1
+X-Persona-Id: 2
+X-Persona-Roles: DOCENTE=2

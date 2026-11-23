@@ -3,6 +3,7 @@ package cl.sige.plataforma.ms_academico.web.controller;
 import cl.sige.plataforma.ms_academico.domain.Matricula;
 import cl.sige.plataforma.ms_academico.domain.enums.EstadoMatricula;
 import cl.sige.plataforma.ms_academico.service.MatriculaService;
+import cl.sige.plataforma.ms_academico.web.ActorHeaders;
 import cl.sige.plataforma.ms_academico.web.dto.matricula.*;
 import lombok.RequiredArgsConstructor;
 import java.util.List;
@@ -19,9 +20,14 @@ public class MatriculaController {
     private final MatriculaService matriculaService;
 
     @PostMapping
-    public ResponseEntity<MatriculaResponse> crear(@RequestBody CrearMatriculaRequest request) {
+    public ResponseEntity<MatriculaResponse> crear(
+            @RequestBody CrearMatriculaRequest request,
+            @RequestHeader(value = ActorHeaders.HEADER_PERSONA_ID, required = false) String personaIdHeader,
+            @RequestHeader(value = ActorHeaders.HEADER_PERSONA_ROLES, required = false) String rolesHeader) {
+        ActorHeaders actor = ActorHeaders.desde(personaIdHeader, rolesHeader);
         Matricula matricula = matriculaService.crear(
-                request.estudianteId(), request.cursoId(), request.fechaInicioVigencia());
+                request.estudianteId(), request.cursoId(), request.fechaInicioVigencia(),
+                actor.personaId(), actor.personaRolId("ADMINISTRATIVO"));
         return ResponseEntity.status(HttpStatus.CREATED).body(aResponse(matricula));
     }
 
@@ -36,15 +42,25 @@ public class MatriculaController {
     }
 
     @PatchMapping("/{id}/cambiar-curso")
-    public ResponseEntity<MatriculaResponse> cambiarCurso(@PathVariable Long id,
-                                                            @RequestBody CambiarCursoRequest request) {
-        Matricula nueva = matriculaService.cambiarCurso(id, request.nuevoCursoId(), request.motivo());
+    public ResponseEntity<MatriculaResponse> cambiarCurso(
+            @PathVariable Long id,
+            @RequestBody CambiarCursoRequest request,
+            @RequestHeader(value = ActorHeaders.HEADER_PERSONA_ID, required = false) String personaIdHeader,
+            @RequestHeader(value = ActorHeaders.HEADER_PERSONA_ROLES, required = false) String rolesHeader) {
+        ActorHeaders actor = ActorHeaders.desde(personaIdHeader, rolesHeader);
+        Matricula nueva = matriculaService.cambiarCurso(id, request.nuevoCursoId(), request.motivo(),
+                actor.personaId(), actor.personaRolId("ADMINISTRATIVO"));
         return ResponseEntity.status(HttpStatus.CREATED).body(aResponse(nueva));
     }
 
     @PatchMapping("/{id}/retirar")
-    public ResponseEntity<Void> retirar(@PathVariable Long id, @RequestBody RetirarMatriculaRequest request) {
-        matriculaService.retirar(id, request.motivo());
+    public ResponseEntity<Void> retirar(
+            @PathVariable Long id,
+            @RequestBody RetirarMatriculaRequest request,
+            @RequestHeader(value = ActorHeaders.HEADER_PERSONA_ID, required = false) String personaIdHeader,
+            @RequestHeader(value = ActorHeaders.HEADER_PERSONA_ROLES, required = false) String rolesHeader) {
+        ActorHeaders actor = ActorHeaders.desde(personaIdHeader, rolesHeader);
+        matriculaService.retirar(id, request.motivo(), actor.personaId(), actor.personaRolId("ADMINISTRATIVO"));
         return ResponseEntity.noContent().build();
     }
 
