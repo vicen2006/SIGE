@@ -8,7 +8,9 @@ import cl.sige.plataforma.ms_identidad_acceso.event.AuditoriaEvent;
 import cl.sige.plataforma.ms_identidad_acceso.event.EventPublisher;
 import cl.sige.plataforma.ms_identidad_acceso.event.RolAsignadoEvent;
 import cl.sige.plataforma.ms_identidad_acceso.exception.RecursoDuplicadoException;
+import cl.sige.plataforma.ms_identidad_acceso.exception.RecursoInvalidoException;
 import cl.sige.plataforma.ms_identidad_acceso.exception.RecursoNoEncontradoException;
+import cl.sige.plataforma.ms_identidad_acceso.repository.NombrePersonaRol;
 import cl.sige.plataforma.ms_identidad_acceso.repository.PersonaRepository;
 import cl.sige.plataforma.ms_identidad_acceso.repository.PersonaRolRepository;
 import cl.sige.plataforma.ms_identidad_acceso.repository.RolRepository;
@@ -19,12 +21,20 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class PersonaRolService {
+
+    private static final int MAX_IDS_POR_LOTE = 100;
 
     private final PersonaRepository personaRepository;
     private final RolRepository rolRepository;
@@ -81,6 +91,33 @@ public class PersonaRolService {
     public PersonaRol obtenerPorId(Long id) {
         return personaRolRepository.findByIdConPersonaYRol(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("PersonaRol", id));
+    }
+
+    /**
+     * Nombres publicos por lote. Los ids inexistentes se omiten y la respuesta
+     * respeta el orden de los ids pedidos (sin duplicados).
+     */
+    @Transactional(readOnly = true)
+    public List<NombrePersonaRol> obtenerNombres(List<Long> personaRolIds) {
+        if (personaRolIds == null || personaRolIds.isEmpty()) {
+            throw new RecursoInvalidoException("Debe indicar al menos un personaRolId");
+        }
+        if (personaRolIds.size() > MAX_IDS_POR_LOTE) {
+            throw new RecursoInvalidoException(
+                    "No se pueden consultar mas de " + MAX_IDS_POR_LOTE + " personaRolIds a la vez");
+        }
+        Set<Long> ids = new LinkedHashSet<>();
+        personaRolIds.stream().filter(Objects::nonNull).forEach(ids::add);
+        if (ids.isEmpty()) {
+            throw new RecursoInvalidoException("Debe indicar al menos un personaRolId");
+        }
+
+        Map<Long, NombrePersonaRol> porId = personaRolRepository.findNombresPorPersonaRolIds(ids).stream()
+                .collect(Collectors.toMap(NombrePersonaRol::personaRolId, Function.identity()));
+        return ids.stream()
+                .map(porId::get)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
 

@@ -49,6 +49,8 @@ public class SecurityConfig {
                             .hasAnyRole(ADMINISTRATIVO, DIRECTIVO)
                         .pathMatchers(HttpMethod.PATCH, "/api/identidad/personas/roles/*/desactivar")
                             .hasAnyRole(ADMINISTRATIVO, DIRECTIVO)
+                        .pathMatchers(HttpMethod.GET, "/api/identidad/personas/nombres")
+                            .authenticated()
 
                         // ---------- estudiantes ----------
                         .pathMatchers(HttpMethod.POST, "/api/estudiantes/**")

@@ -7,6 +7,7 @@ import cl.sige.plataforma.ms_identidad_acceso.service.NuevaPersonaComando;
 import cl.sige.plataforma.ms_identidad_acceso.service.PersonaRolService;
 import cl.sige.plataforma.ms_identidad_acceso.service.PersonaService;
 import cl.sige.plataforma.ms_identidad_acceso.web.dto.persona.CrearPersonaRequest;
+import cl.sige.plataforma.ms_identidad_acceso.web.dto.persona.NombrePersonaResponse;
 import cl.sige.plataforma.ms_identidad_acceso.web.dto.persona.PersonaPublicaResponse;
 import cl.sige.plataforma.ms_identidad_acceso.web.dto.persona.PersonaResponse;
 import cl.sige.plataforma.ms_identidad_acceso.web.dto.rol.AsignarRolRequest;
@@ -35,6 +36,17 @@ public class PersonaController {
         );
         Persona persona = personaService.crear(comando);
         return ResponseEntity.status(HttpStatus.CREATED).body(aResponse(persona));
+    }
+
+    // Ruta literal: Spring la prioriza sobre /{id}, por lo que no hay choque.
+    // required = false para que la ausencia responda 422 desde el servicio y no 400.
+    @GetMapping("/nombres")
+    public ResponseEntity<List<NombrePersonaResponse>> obtenerNombres(
+            @RequestParam(required = false) List<Long> personaRolIds) {
+        List<NombrePersonaResponse> response = personaRolService.obtenerNombres(personaRolIds).stream()
+                .map(n -> new NombrePersonaResponse(n.personaRolId(), n.personaId(), n.nombres(), n.apellidos()))
+                .toList();
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
