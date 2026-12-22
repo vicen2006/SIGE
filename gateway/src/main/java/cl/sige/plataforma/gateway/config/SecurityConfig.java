@@ -56,6 +56,7 @@ public class SecurityConfig {
                         .pathMatchers(HttpMethod.POST, "/api/estudiantes/**")
                             .hasAnyRole(ADMINISTRATIVO, DIRECTIVO)
                         .pathMatchers(HttpMethod.GET,
+                                "/api/estudiantes/estudiantes/nombres",
                                 "/api/estudiantes/estudiantes/por-persona-rol/*",
                                 "/api/estudiantes/apoderados/por-persona-rol/*")
                             .authenticated()

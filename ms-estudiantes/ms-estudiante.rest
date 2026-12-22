@@ -95,3 +95,30 @@ GET http://localhost:8082/apoderados/por-persona-rol/25
 
 ### personaRolId que no es apoderado (es de estudiante) -> 404 con mensaje claro
 GET http://localhost:8082/apoderados/por-persona-rol/24
+
+### Lote 2a - Tarea 2: nombres de estudiantes por lote
+
+### N1. Nombres por lote; 9999 no existe y se omite; el 1 repetido sale una vez -> 200
+GET http://localhost:8082/estudiantes/nombres?ids=1,2,9999,1
+
+### N2. Ningun id existe -> 200 [] (no llama a identidad)
+GET http://localhost:8082/estudiantes/nombres?ids=9998,9999
+
+### N3. Lista vacia -> 422
+GET http://localhost:8082/estudiantes/nombres?ids=
+
+### N4. Parametro ausente -> 422
+GET http://localhost:8082/estudiantes/nombres
+
+### N5. Valor no numerico -> 400
+GET http://localhost:8082/estudiantes/nombres?ids=1,abc
+
+### N6. Con ms-identidad-acceso detenido -> 503 "El servicio de identidad no esta disponible..."
+GET http://localhost:8082/estudiantes/nombres?ids=1
+
+### N7. /estudiantes/{id} sigue funcionando (no choca con /nombres)
+GET http://localhost:8082/estudiantes/1
+
+### N8. Via gateway con token (cualquier rol) -> 200
+GET http://localhost:8080/api/estudiantes/estudiantes/nombres?ids=1,2
+Authorization: Bearer {{token}}

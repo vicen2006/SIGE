@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Instant;
@@ -26,6 +27,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<Map<String, Object>> handleNoEncontrado(RecursoNoEncontradoException ex) {
         return construir(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(RecursoInvalidoException.class)
+    public ResponseEntity<Map<String, Object>> handleRecursoInvalido(RecursoInvalidoException ex) {
+        return construir(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
+    }
+
+    @ExceptionHandler(ServicioExternoException.class)
+    public ResponseEntity<Map<String, Object>> handleServicioExterno(ServicioExternoException ex) {
+        return construir(ex.getStatus(), ex.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> handleTipoInvalido(MethodArgumentTypeMismatchException ex) {
+        return construir(HttpStatus.BAD_REQUEST,
+                "Valor invalido para el parametro '" + ex.getName() + "': " + ex.getValue());
     }
 
     @ExceptionHandler(Exception.class)
