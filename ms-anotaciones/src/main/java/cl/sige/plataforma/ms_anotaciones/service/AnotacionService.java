@@ -163,7 +163,9 @@ public class AnotacionService {
             spec = spec.and((root, query, cb) -> cb.lessThan(root.get("fechaCreacion"), hasta.plusDays(1).atStartOfDay()));
         }
 
-        return anotacionRepository.findAll(spec, PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "fechaCreacion")));
+        // Desempate por id: con fechas iguales el orden queda estable y la paginacion no repite ni salta filas.
+        Sort orden = Sort.by(Sort.Direction.DESC, "fechaCreacion").and(Sort.by(Sort.Direction.DESC, "id"));
+        return anotacionRepository.findAll(spec, PageRequest.of(page, size, orden));
 
     }
 

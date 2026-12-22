@@ -126,3 +126,20 @@ PATCH http://localhost:8085/anotaciones/2
 Content-Type: application/json
 
 { "modificadorPersonaRolId": 3, "descripcion": "texto nuevo" }
+
+### =========================================
+### Lote 2a - Tarea 3: orden estable con fechas iguales
+### =========================================
+# Preparacion (en MySQL, BD de ms-anotaciones): por la API no se pueden crear
+# dos anotaciones con la misma fecha, asi que se igualan a mano:
+#   UPDATE anotacion SET fecha_creacion = '2026-12-01 10:00:00' WHERE anotacion_id IN (1,2,3);
+# Esperado: una anotacion por pagina, ids 3, 2 y 1 (desc), sin repetir ni saltar.
+
+### 18. Pagina 0 -> id 3
+GET http://localhost:8085/anotaciones?desde=2026-12-01&hasta=2026-12-01&size=1&page=0
+
+### 19. Pagina 1 -> id 2
+GET http://localhost:8085/anotaciones?desde=2026-12-01&hasta=2026-12-01&size=1&page=1
+
+### 20. Pagina 2 -> id 1
+GET http://localhost:8085/anotaciones?desde=2026-12-01&hasta=2026-12-01&size=1&page=2

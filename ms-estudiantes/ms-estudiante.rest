@@ -120,5 +120,6 @@ GET http://localhost:8082/estudiantes/nombres?ids=1
 GET http://localhost:8082/estudiantes/1
 
 ### N8. Via gateway con token (cualquier rol) -> 200
+@token = PEGAR_JWT_AQUI
 GET http://localhost:8080/api/estudiantes/estudiantes/nombres?ids=1,2
 Authorization: Bearer {{token}}
