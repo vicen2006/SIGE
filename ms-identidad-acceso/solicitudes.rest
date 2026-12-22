@@ -44,7 +44,22 @@ GET http://localhost:8081/personas/nombres?personaRolIds=1,2,3,4,5,6,7,8,9,10,11
 ### 11. /personas/{id} sigue funcionando (no choca con /nombres)
 GET http://localhost:8081/personas/1
 
-### 12. Via gateway con token (cualquier rol) -> 200
+### Lote 2a - Tarea 4: errores de ruta, metodo y cuerpo
+
+### 13. Ruta inexistente -> 404 "No existe el recurso solicitado"
+GET http://localhost:8081/no-existe
+
+### 14. Metodo no permitido (/personas solo acepta POST) -> 405
+GET http://localhost:8081/personas
+
+### 15. JSON mal formado -> 400 "El cuerpo de la solicitud no es válido"
+POST http://localhost:8081/personas
+Content-Type: application/json
+
+{ "nombres": "Ana",
+
 @token = PEGAR_JWT_AQUI
+
+### 12. Via gateway con token (cualquier rol) -> 200
 GET http://localhost:8080/api/identidad/personas/nombres?personaRolIds=1,2
 Authorization: Bearer {{token}}

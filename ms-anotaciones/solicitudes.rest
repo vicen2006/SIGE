@@ -143,3 +143,19 @@ GET http://localhost:8085/anotaciones?desde=2026-12-01&hasta=2026-12-01&size=1&p
 
 ### 20. Pagina 2 -> id 1
 GET http://localhost:8085/anotaciones?desde=2026-12-01&hasta=2026-12-01&size=1&page=2
+
+### =========================================
+### Lote 2a - Tarea 4: errores de ruta, metodo y cuerpo
+### =========================================
+
+### 21. Ruta inexistente -> 404 "No existe el recurso solicitado" (antes 500)
+GET http://localhost:8085/no-existe
+
+### 22. Metodo no permitido -> 405
+DELETE http://localhost:8085/anotaciones/1
+
+### 23. Tipo invalido en el body (categoria no es un enum valido) -> 400 "El cuerpo de la solicitud no es válido"
+POST http://localhost:8085/anotaciones
+Content-Type: application/json
+
+{ "estudianteId": "uno", "autorPersonaRolId": 1, "categoria": "XYZ", "descripcion": "x" }
