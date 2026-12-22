@@ -44,12 +44,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<Map<String, Object>> handleMetodoNoPermitido(HttpRequestMethodNotSupportedException ex) {
         return construir(HttpStatus.METHOD_NOT_ALLOWED,
-                "El método " + ex.getMethod() + " no está permitido para este recurso");
+                "El metodo " + ex.getMethod() + " no esta permitido para este recurso");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> handleCuerpoInvalido(HttpMessageNotReadableException ex) {
-        return construir(HttpStatus.BAD_REQUEST, "El cuerpo de la solicitud no es válido");
+        return construir(HttpStatus.BAD_REQUEST, "El cuerpo de la solicitud no es valido");
     }
 
     private ResponseEntity<Map<String, Object>> construir(HttpStatus status, String mensaje) {
